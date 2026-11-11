@@ -1,0 +1,98 @@
+.task-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    user-select: none;
+}
+
+.block-3 {
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.4);
+    min-height: 48px;
+    padding: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.task-workspace {
+    display: flex;
+    gap: 15px;
+    min-height: 420px;
+}
+
+.block-2 {
+    width: 220px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+    padding: 15px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.right-task-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.input-panel {
+    display: flex;
+    gap: 10px;
+}
+.input-panel input {
+    flex: 1;
+    padding: 10px 14px;
+    background-color: #2b2527;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+}
+.input-panel button {
+    padding: 10px 20px;
+    background-color: #6a1b9a;
+    border: 1px solid #ba68c8;
+    border-radius: 8px;
+    color: #fff;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.input-panel button:hover {
+    background-color: #8e24aa;
+}
+
+.block-1 {
+    flex: 1;
+    min-height: 350px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+    position: relative;
+    background: rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+.word-item {
+    padding: 8px 16px;
+    border-radius: 20px 0 0 20px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: grab;
+    width: 140px;
+    text-align: center;
+    color: #000;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+}
