@@ -1,0 +1,427 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+@import url(https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&display=swap);
+
+body,
+button,
+input,
+textarea,
+select {
+  font-family: "Courier New", Courier, monospace;
+}
+
+.course-page,
+.course-page button,
+.course-page input,
+.course-page textarea,
+.course-page select {
+  font-family: "IBM Plex Mono", "Courier New", Courier, monospace;
+}
+
+main > nav.course-nav {
+  flex: 0 0 250px;
+}
+
+main > .site-content.course-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Режимы */
+
+.course-page > .course-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border: 1px solid #000;
+  border-radius: 10px;
+  background: rgba(10, 7, 9, 0.55);
+}
+
+.mode-tabs {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.mode-tab {
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #bdbdbd;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.mode-tab.active {
+  color: #111;
+  background: #fff;
+  border-color: #fff;
+}
+
+.course-toolbar-note {
+  color: #8f8f8f;
+  font-size: 11.5px;
+}
+
+/* Игра */
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #000;
+  border-radius: 10px;
+  background: rgba(15, 10, 12, 0.82);
+  line-height: normal;
+}
+
+.canvas-wrap {
+  position: relative;
+  background: #0b0f14;
+  line-height: 0;
+}
+
+.canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.panel {
+  width: min(560px, 100%);
+  max-height: 100%;
+  margin: auto;
+  padding: 20px 22px;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  background: rgba(15, 10, 12, 0.98);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.panel-small {
+  width: min(380px, 100%);
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: 22px;
+}
+
+.menu-note {
+  margin: 12px 0 0;
+  color: #8f8f8f;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.end-score {
+  margin: 4px 0 0;
+  color: #fff;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+/* Кнопки */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  color: #111;
+  background: #fff;
+  border-color: #fff;
+}
+
+.btn-secondary {
+  color: #e0e0e0;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.btn-ghost {
+  color: #8f8f8f;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.btn-small {
+  padding: 5px 9px;
+  font-size: 10.5px;
+}
+
+.mode-buttons,
+.overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.overlay-actions {
+  margin-top: 16px;
+}
+
+/* Формы */
+
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+}
+
+.names label,
+.level-caption {
+  color: #8f8f8f;
+  font-size: 10.5px;
+  text-transform: uppercase;
+}
+
+.names label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.names input {
+  width: 150px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  font-size: 13px;
+}
+
+.names input:focus {
+  outline: none;
+  border-color: #fff;
+}
+
+.name-error {
+  margin: -2px 0 8px;
+  color: #ff8095;
+  font-size: 11px;
+}
+
+.level-caption {
+  display: block;
+  margin: 0 0 6px;
+  text-align: center;
+}
+
+.level-picker {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.level-button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #e0e0e0;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.level-button.active {
+  color: #111;
+  background: #fff;
+  border-color: #fff;
+}
+
+.level-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.mode-tab:focus-visible,
+.btn:focus-visible,
+.level-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Подсказки */
+
+.hint-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.3);
+  color: #8f8f8f;
+  font-size: 11px;
+}
+
+.hint-key {
+  color: #777;
+  font-weight: 700;
+}
+
+.hint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Рейтинг */
+
+main > .site-content > section > .rating-panel {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 16px;
+  border-radius: 10px;
+  background: rgba(15, 10, 12, 0.82);
+}
+
+.last-meta {
+  color: #8f8f8f;
+  font-size: 11px;
+}
+
+.rating-panel h2 {
+  margin: 0 0 10px;
+  color: #f0f0f0;
+  font-size: 17px;
+}
+
+.rating-panel h2.rating-subtitle {
+  margin-top: 18px;
+}
+
+.rating-table-wrap {
+  overflow-x: auto;
+}
+
+.rating-table {
+  width: 100%;
+  min-width: 460px;
+  border-collapse: collapse;
+  color: #d6d6d6;
+  font-size: 12px;
+}
+
+.rating-table th {
+  padding: 7px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  color: #8f8f8f;
+  font-size: 10px;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.rating-table td {
+  padding: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.rating-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.rating-table tr.is-current {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.rating-table .num {
+  text-align: right;
+}
+
+.rating-table .name,
+.rating-table .rating {
+  color: #fff;
+  font-weight: 700;
+}
+
+.empty {
+  color: #8f8f8f;
+  font-size: 12px;
+}
+
+.course-page [hidden] {
+  display: none !important;
+}
+
+/* Адаптация */
+
+@media (max-width: 850px) {
+  main > nav.course-nav {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .course-page > .course-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mode-tabs {
+    display: flex;
+  }
+
+  .mode-tab {
+    flex: 1;
+    padding: 8px 10px;
+    text-align: center;
+  }
+
+  .overlay {
+    position: fixed;
+    z-index: 60;
+  }
+
+  .panel {
+    max-height: calc(100vh - 32px);
+  }
+}

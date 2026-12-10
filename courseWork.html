@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Курсовая — Волейбол</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/logo.css">
+  <link rel="stylesheet" href="css/courseWork.css">
+</head>
+<body>
+
+  <header>
+    <figure>
+      <img src="img/Gojo Satoru.jpg" alt="Gojo Satoru">
+    </figure>
+    <p><i>"Прямо сейчас всё что я чувствую... Это наслаждение этим миром. Между небом и землёй, лишь я достойный."</i></p>
+  </header>
+
+  <main>
+    <nav class="course-nav">
+      <mark class="logo-container">
+        <div class="logo-purple-sphere" title="Таинство: Фиолетовый">
+          <div class="ring"></div>
+        </div>
+      </mark>
+      <ul>
+        <li><a href="index.html">&gt; главная</a></li>
+        <li><a href="gallery.html">&gt; картинки</a></li>
+        <li><a href="words.html">&gt; слова</a></li>
+        <li><a href="courseWork.html">&gt; курсовая</a></li>
+      </ul>
+    </nav>
+
+    <div class="site-content course-content">
+      <section id="page-course" class="page-section active course-page">
+        <article class="course-toolbar">
+          <div class="mode-tabs" role="tablist" aria-label="Режим игры">
+            <a class="mode-tab" data-tab="duo" role="tab" href="courseWork.html?mode=duo">Дуэль</a>
+            <a class="mode-tab" data-tab="solo" role="tab" href="courseWork.html?mode=solo">Одиночная игра</a>
+            <a class="mode-tab" data-tab="stats" role="tab" href="courseWork.html?mode=stats">Рейтинг</a>
+          </div>
+          <p class="course-toolbar-note" data-mode="duo">Матч до 11 очков, сетка +1, кольцо +3</p>
+          <p class="course-toolbar-note" data-mode="solo">Уровень до 15 очков, 90 секунд</p>
+        </article>
+
+        <section class="game-card" data-mode="duo">
+          <div class="canvas-wrap">
+            <canvas id="game" width="960" height="540">
+              Ваш браузер не поддерживает элемент canvas.
+            </canvas>
+
+            <div class="overlay" id="menuOverlay">
+              <div class="panel">
+                <h2>Волейбол</h2>
+
+                <div class="names">
+                  <label>Игрок 1
+                    <input id="player1Name" type="text" maxlength="12" value="Игрок 1" autocomplete="off">
+                  </label>
+                  <label>Игрок 2
+                    <input id="player2Name" type="text" maxlength="12" value="Игрок 2" autocomplete="off">
+                  </label>
+                </div>
+                <p class="name-error" id="nameError" hidden>Имена должны различаться</p>
+
+                <div class="mode-buttons">
+                  <button class="btn btn-primary" id="startButton" type="button">Играть вдвоём</button>
+                </div>
+
+                <p class="menu-note">
+                  Мяч через сетку — 1 очко, кольцо — 3. Аут или своя половина — очко сопернику.
+                  Игра до 11.
+                </p>
+              </div>
+            </div>
+
+            <div class="overlay hidden" id="pauseOverlay">
+              <div class="panel panel-small">
+                <h2>Пауза</h2>
+                <div class="overlay-actions">
+                  <button class="btn btn-primary" id="resumeButton" type="button">Продолжить</button>
+                  <button class="btn btn-secondary" id="pauseMenuButton" type="button">В главное меню</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="overlay hidden" id="endOverlay">
+              <div class="panel panel-small">
+                <h2 id="endTitle">Вы победили!</h2>
+                <p class="end-score" id="endScore">11 : 7</p>
+                <div class="overlay-actions">
+                  <button class="btn btn-primary" id="rematchButton" type="button">Ещё раз</button>
+                  <button class="btn btn-secondary" id="endMenuButton" type="button">Сменить игроков</button>
+                  <a class="btn btn-ghost" id="statsLink" href="#leaderboard">Статистика</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hint-row">
+            <span id="hintText">A/D или ←/→ — движение, W/S или ↑/↓ — угол, Пробел — удар</span>
+          </div>
+        </section>
+
+        <section class="game-card" data-mode="solo">
+          <div class="canvas-wrap">
+            <canvas id="soloGame" width="960" height="540">
+              Ваш браузер не поддерживает элемент canvas.
+            </canvas>
+
+            <div class="overlay" id="startScreen">
+              <div class="panel">
+                <h2>Отбей мяч</h2>
+
+                <div class="names">
+                  <label>Имя игрока
+                    <input id="soloName" type="text" maxlength="12" value="Игрок" autocomplete="off">
+                  </label>
+                </div>
+
+                <p class="level-caption">Выберите уровень</p>
+                <div class="level-picker" id="levelPicker">
+                  <button class="level-button" type="button" data-level="1">1</button>
+                  <button class="level-button" type="button" data-level="2" disabled>2</button>
+                  <button class="level-button" type="button" data-level="3" disabled>3</button>
+                </div>
+
+                <div class="mode-buttons">
+                  <button class="btn btn-primary" id="soloStartButton" type="button">Начать игру</button>
+                </div>
+
+                <p class="menu-note">
+                  Уровень — до 15 очков. Сетка +1, кольцо +3, промах −1/−1.5/−2.
+                  Время 90 секунд. После 15 очков можно продолжить набор; если счёт опустится ниже 15, уровень завершится.
+                </p>
+              </div>
+            </div>
+
+            <div class="overlay hidden" id="soloPauseScreen">
+              <div class="panel panel-small">
+                <h2>Пауза</h2>
+                <div class="overlay-actions">
+                  <button class="btn btn-primary" id="soloResumeButton" type="button">Продолжить</button>
+                  <button class="btn btn-secondary" id="soloPauseMenuButton" type="button">В главное меню</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="overlay hidden" id="endScreen">
+              <div class="panel panel-small">
+                <h2 id="endTitle">Время вышло</h2>
+                <p class="end-score" id="endScore">0 / 15</p>
+                <p class="last-meta" id="endInfo"></p>
+                <div class="overlay-actions">
+                  <button class="btn btn-primary" id="continueButton" type="button" hidden>Продолжить</button>
+                  <button class="btn btn-secondary" id="nextLevelButton" type="button" hidden>Следующий уровень</button>
+                  <button class="btn btn-secondary" id="againButton" type="button">Ещё раз</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hint-row">
+            <span id="hintText">A/D — движение, W/S — угол, Пробел — удар, Esc — пауза</span>
+            <span class="hint-actions">
+              <button class="btn btn-secondary btn-small" id="finishButton" type="button" disabled hidden>Завершить уровень</button>
+            </span>
+          </div>
+        </section>
+
+        <article class="rating-panel" id="leaderboard" data-mode="stats">
+          <h2>Общий рейтинг</h2>
+          <div id="ratingTable"></div>
+          <h2 class="rating-subtitle">Рейтинг соло</h2>
+          <div id="soloRatingTable"></div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+   <i>"Никто не вправе отбирать у молодежи их пору юности. Абсолютно никто"</i>
+  </footer>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var requested = params.get('mode');
+      var mode = ['duo', 'solo', 'stats'].indexOf(requested) !== -1 ? requested : 'duo';
+
+      document.querySelectorAll('[data-mode]').forEach(function (node) {
+        if (node.dataset.mode !== mode) node.remove();
+      });
+
+      document.querySelectorAll('.mode-tab[data-tab]').forEach(function (tab) {
+        var active = tab.dataset.tab === mode;
+        tab.classList.toggle('active', active);
+        if (active) tab.setAttribute('aria-current', 'page');
+      });
+
+      var scripts;
+
+      if (mode === 'solo') {
+        scripts = [
+          'javascript/courseWork/config.js',
+          'javascript/courseWork/storage.js',
+          'javascript/courseWork/shared.js',
+          'javascript/courseWork/render.js',
+          'javascript/courseWork/solo.js'
+        ];
+      } else if (mode === 'stats') {
+        scripts = [
+          'javascript/courseWork/storage.js',
+          'javascript/courseWork/stats.js'
+        ];
+      } else {
+        scripts = [
+          'javascript/courseWork/config.js',
+          'javascript/courseWork/shared.js',
+          'javascript/courseWork/render.js',
+          'javascript/courseWork/storage.js',
+          'javascript/courseWork/game.js'
+        ];
+      }
+
+      function afterLoad() {
+        var statsLink = document.getElementById('statsLink');
+        if (!statsLink) return;
+
+        statsLink.addEventListener('click', function (event) {
+          event.preventDefault();
+
+          var player = '';
+          try {
+            player = new URL(statsLink.href, window.location.href).searchParams.get('player') || '';
+          } catch (error) {}
+
+          var next = new URL(window.location.href);
+          next.search = '';
+          next.searchParams.set('mode', 'stats');
+          if (player) next.searchParams.set('player', player);
+          window.location.href = next.toString();
+        });
+      }
+
+      function loadNext(index) {
+        if (index >= scripts.length) {
+          afterLoad();
+          return;
+        }
+
+        var script = document.createElement('script');
+        script.src = scripts[index];
+        script.onload = function () { loadNext(index + 1); };
+        script.onerror = function () { loadNext(index + 1); };
+        document.body.appendChild(script);
+      }
+
+      loadNext(0);
+    })();
+  </script>
+</body>
+</html>

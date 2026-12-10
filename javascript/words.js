@@ -137,6 +137,16 @@ block1.addEventListener("drop", function (e) {
     el.style.position = "absolute";
     el.style.left = (e.clientX - rect1.left - shiftX) + "px";
     el.style.top = (e.clientY - rect1.top - shiftY) + "px";
+    
+    const r = el.getBoundingClientRect();
+    const cond = r.left >= rect1.left && r.right <= rect1.right && r.top >= rect1.top && r.bottom <= rect1.bottom;
+
+    if (cond) {
+        console.log("элемент в блоке")
+    }
+    else {
+        console.log("элемент не в блоке")
+    }
 });
 
 block2.addEventListener("drop", function (e) {
