@@ -376,7 +376,7 @@ function showGoalMenu() {
   continueButton.hidden = false;
   nextLevelButton.hidden = solo.level >= 3;
   show(endScreen);
-  hintText.textContent = 'Уровень пройден · выберите действие';
+  hintText.textContent = 'Уровень пройден; выберите действие';
 }
 
 function continueRun() {
@@ -433,7 +433,7 @@ function finishSolo(reason) {
   endScore.textContent = formatScore(score) + ' / ' + WIN_SCORE;
   endInfo.textContent = 'Уровень ' + solo.level +
     (finalReason === 'win' && solo.level < 3 ? ' · Открыт уровень ' + (solo.level + 1) : '') +
-    (best > -Infinity ? ' · Лучший результат: ' + formatScore(best) : '');
+    (best > -Infinity ? '  Лучший результат: ' + formatScore(best) : '');
   show(endScreen);
   hintText.textContent = 'Игра окончена';
 }
