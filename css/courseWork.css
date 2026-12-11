@@ -67,7 +67,7 @@ main > .site-content.course-content {
   font-size: 11.5px;
 }
 
-/* Игра */
+
 
 .game-card {
   display: flex;
@@ -144,7 +144,7 @@ main > .site-content.course-content {
   font-weight: 700;
 }
 
-/* Кнопки */
+
 
 .btn {
   display: inline-flex;
@@ -199,7 +199,7 @@ main > .site-content.course-content {
   margin-top: 16px;
 }
 
-/* Формы */
+
 
 .names {
   display: flex;
@@ -287,7 +287,7 @@ main > .site-content.course-content {
   outline-offset: 2px;
 }
 
-/* Подсказки */
+
 
 .hint-row {
   display: flex;
@@ -313,7 +313,7 @@ main > .site-content.course-content {
   gap: 8px;
 }
 
-/* Рейтинг */
+
 
 main > .site-content > section > .rating-panel {
   flex: 1 1 auto;
@@ -393,7 +393,7 @@ main > .site-content > section > .rating-panel {
   display: none !important;
 }
 
-/* Адаптация */
+
 
 @media (max-width: 850px) {
   main > nav.course-nav {

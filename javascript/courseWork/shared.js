@@ -64,14 +64,18 @@ function launchVelocity(angleDeg, speed, direction) {
 }
 
 function applyPlayerInput(p, dt, input) {
-  p.x = clamp(p.x + (input.right - input.left) * MOVE_SPEED * dt, p.min, p.max);
+  const move = input.right - input.left;
+  p.x = clamp(p.x + move * MOVE_SPEED * dt, p.min, p.max);
+  if (move) p.walk += dt * 9;
+  else p.walk += (Math.round(p.walk / Math.PI) * Math.PI - p.walk) * Math.min(1, dt * 12);
+  if (p.hitTimer > 0) p.hitTimer = Math.max(0, p.hitTimer - dt);
   if (input.up) p.angle = Math.min(MAX_ANGLE, p.angle + ANGLE_SPEED * dt);
   if (input.down) p.angle = Math.max(MIN_ANGLE, p.angle - ANGLE_SPEED * dt);
   if (p.charging) p.power = Math.min(1, p.power + CHARGE_SPEED * dt);
 }
 
 function createPlayer(side, x, min, max, color) {
-  return { side, color, x, min, max, angle: 45, power: 0, charging: false };
+  return { side, color, x, min, max, angle: 45, power: 0, charging: false, walk: 0, hitTimer: 0 };
 }
 
 function crossedBasket(previousY, b, basket) {
@@ -93,6 +97,7 @@ function cancelCharge(p) {
 function releaseCharge(p) {
   if (!p.charging) return null;
   const power = p.power;
+  p.hitTimer = 0.2;
   cancelCharge(p);
   return power;
 }
@@ -100,6 +105,8 @@ function releaseCharge(p) {
 function resetPlayer(p, x) {
   p.x = x;
   p.angle = 45;
+  p.walk = 0;
+  p.hitTimer = 0;
   cancelCharge(p);
 }
 

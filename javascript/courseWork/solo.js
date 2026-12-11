@@ -371,8 +371,8 @@ function showGoalMenu() {
     : 'Все уровни пройдены!';
   endScore.textContent = formatScore(solo.score) + ' / ' + WIN_SCORE;
   endInfo.textContent = 'Уровень ' + solo.level +
-    (solo.level < 3 ? ' · Открыт уровень ' + (solo.level + 1) : '') +
-    ' · Продолжите, чтобы улучшить результат';
+    (solo.level < 3 ? ' Открыт уровень ' + (solo.level + 1) : '') +
+    ' Продолжите, чтобы улучшить результат';
   continueButton.hidden = false;
   nextLevelButton.hidden = solo.level >= 3;
   show(endScreen);
@@ -443,7 +443,7 @@ function drawSolo() {
   drawNet();
   drawCannon(solo.cannon.x);
   drawBasket({ x: solo.ring.x, y: solo.ring.y, width: solo.ring.width });
-  drawPlayer(solo.player.x, solo.player.color, 1);
+  drawPlayer(solo.player);
   drawAim(solo.player, solo.running && !solo.over &&
     (solo.player.charging || angleHeld()));
   if (solo.ball.active) drawBall(solo.ball);

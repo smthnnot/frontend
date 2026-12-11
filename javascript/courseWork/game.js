@@ -211,6 +211,7 @@ function startGame() {
 
 function resetRound(server) {
   left.x = 230; right.x = 730;
+  left.hitTimer = 0; right.hitTimer = 0;
   cancelCharge(left); cancelCharge(right);
 
   const p = server === 'left' ? left : right;

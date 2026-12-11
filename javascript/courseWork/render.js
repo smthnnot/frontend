@@ -9,8 +9,8 @@ function draw() {
   drawBackground();
   drawBaskets();
   drawNet();
-  drawPlayer(left.x, left.color, 1);
-  drawPlayer(right.x, right.color, -1);
+  drawPlayer(left);
+  drawPlayer(right);
   drawAim(left, canPlay() && (left.charging || angleHeld(left)));
   drawAim(right, canPlay() && (right.charging || angleHeld(right)));
   if (ball.active || game.running) drawBall(ball);
@@ -68,18 +68,36 @@ function drawCannon(x) {
   ellipse(x - 38, GROUND - 59, 9, 9, '#1e293b');
 }
 
-function drawPlayer(x, color, dir) {
+function drawPlayer(p) {
+  const x = p.x;
+  const dir = p.side === 'left' ? 1 : -1;
+  const swing = Math.sin(p.walk) * 9;
+  const bob = Math.abs(Math.sin(p.walk)) * 2;
+  const ext = p.hitTimer > 0 ? Math.sin((1 - p.hitTimer / 0.2) * Math.PI) * 12 : 0;
+
   ellipse(x, GROUND + 4, 24, 6, 'rgba(15,23,42,.13)');
-  line(x - 7, GROUND - 28, x - 9, GROUND, '#1e293b', 7);
-  line(x + 7, GROUND - 28, x + 9, GROUND, '#1e293b', 7);
+
+  ctx.save();
+  ctx.translate(0, -bob);
+  line(x - 7, GROUND - 28, x - 9 + swing, GROUND, '#1e293b', 7);
+  line(x + 7, GROUND - 28, x + 9 - swing, GROUND, '#1e293b', 7);
   rect(x - 14, GROUND - 44, 28, 18, '#1e293b', 5);
-  rect(x - 16, GROUND - 76, 32, 36, color, 8);
-  line(x + dir * 10, GROUND - 68, x + dir * HAND_X, GROUND - HAND_H, '#f6c89f', 6);
+  rect(x - 16, GROUND - 76, 32, 36, p.color, 8);
+  line(x + dir * 10, GROUND - 68, x + dir * (HAND_X + ext), GROUND - HAND_H - ext * 0.5, '#f6c89f', 6);
   ellipse(x, GROUND - 88, 11, 11, '#f6c89f');
   ctx.fillStyle = '#334155';
   ctx.beginPath();
   ctx.arc(x, GROUND - 88, 11, Math.PI, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
+
+  if (p.hitTimer > 0) {
+    const r = 13 + (1 - p.hitTimer / 0.2) * 9;
+    ctx.save();
+    ctx.globalAlpha = p.hitTimer / 0.2;
+    ellipse(x + dir * (HAND_X + ext), GROUND - HAND_H - ext * 0.5 - bob, r, r, p.color, 2);
+    ctx.restore();
+  }
 }
 
 function drawAim(p, show) {
@@ -106,24 +124,33 @@ function drawBall(b) {
   const scale = clamp(1 - (GROUND - b.y) / 600, 0.25, 1);
   ellipse(b.x, GROUND + 4, 16 * scale, 5 * scale, 'rgba(15,23,42,.15)');
 
+  const squash = clamp(Math.hypot(b.vx, b.vy) / MAX_SPEED, 0, 1);
+
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  ctx.rotate(Math.atan2(b.vy, b.vx));
+  ctx.scale(1 + squash * 0.15, 1 - squash * 0.1);
+
   ctx.save();
   ctx.shadowColor = 'rgba(15,23,42,.18)';
   ctx.shadowBlur = 8;
   ctx.beginPath();
-  ctx.arc(b.x, b.y, BALL_R, 0, Math.PI * 2);
+  ctx.arc(0, 0, BALL_R, 0, Math.PI * 2);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.restore();
 
-  ellipse(b.x, b.y, BALL_R, BALL_R, '#94a3b8', 1.2);
+  ellipse(0, 0, BALL_R, BALL_R, '#94a3b8', 1.2);
   ctx.strokeStyle = '#3b82f6';
   ctx.lineWidth = 1.3;
   ctx.beginPath();
-  ctx.arc(b.x - BALL_R * 0.5, b.y, BALL_R * 1.1, -1.1, 1.1);
+  ctx.arc(-BALL_R * 0.5, 0, BALL_R * 1.1, -1.1, 1.1);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(b.x + BALL_R * 0.5, b.y, BALL_R * 1.1, Math.PI - 1.1, Math.PI + 1.1);
+  ctx.arc(BALL_R * 0.5, 0, BALL_R * 1.1, Math.PI - 1.1, Math.PI + 1.1);
   ctx.stroke();
+
+  ctx.restore();
 }
 
 function drawPowerBar(p) {
