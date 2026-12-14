@@ -139,26 +139,18 @@ let ballAudio = null;
 let ballSoundTime = -1;
 
 function playBallSound() {
-  const AudioCtor = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtor) return;
-  if (!ballAudio) ballAudio = new AudioCtor();
-  if (ballAudio.state === 'suspended') ballAudio.resume();
+  const now = performance.now();
+  if (now - ballSoundTime < 50) return;
+  ballSoundTime = now;
 
-  const time = ballAudio.currentTime;
-  if (time - ballSoundTime < 0.05) return;
-  ballSoundTime = time;
+  if (!ballAudio) {
+    ballAudio = new Audio('javascript/sound/hit.mp3');
+    ballAudio.preload = 'auto';
+    ballAudio.volume = 0.5;
+  }
 
-  const oscillator = ballAudio.createOscillator();
-  const gain = ballAudio.createGain();
-  oscillator.type = 'triangle';
-  oscillator.frequency.setValueAtTime(240, time);
-  oscillator.frequency.exponentialRampToValueAtTime(90, time + 0.12);
-  gain.gain.setValueAtTime(0.22, time);
-  gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.15);
-  oscillator.connect(gain);
-  gain.connect(ballAudio.destination);
-  oscillator.start(time);
-  oscillator.stop(time + 0.16);
+  const sound = ballAudio.cloneNode();
+  sound.play().catch(() => {});
 }
 
 function startLoop(update, draw, isActive) {
