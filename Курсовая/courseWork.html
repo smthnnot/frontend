@@ -38,10 +38,12 @@
           <div class="mode-tabs" role="tablist" aria-label="Режим игры">
             <a class="mode-tab" data-tab="duo" role="tab" href="courseWork.html?mode=duo">Дуэль</a>
             <a class="mode-tab" data-tab="solo" role="tab" href="courseWork.html?mode=solo">Одиночная игра</a>
+            <a class="mode-tab" data-tab="train" role="tab" href="courseWork.html?mode=train">Тренировка</a>
             <a class="mode-tab" data-tab="stats" role="tab" href="courseWork.html?mode=stats">Рейтинг</a>
           </div>
           <p class="course-toolbar-note" data-mode="duo">Матч до 11 очков, сетка +1, кольцо +3</p>
           <p class="course-toolbar-note" data-mode="solo">Уровень до 15 очков, 90 секунд</p>
+          <p class="course-toolbar-note" data-mode="train">Перетаскивание мяча и наведение на кольцо, 60 секунд</p>
         </article>
 
         <section class="game-card" data-mode="duo">
@@ -70,7 +72,7 @@
 
                 <p class="menu-note">
                   Мяч через сетку — 1 очко, кольцо — 3. Аут или своя половина — очко сопернику.
-                  Игра до 11.
+                  Игра до 15.
                 </p>
               </div>
             </div>
@@ -169,6 +171,65 @@
           </div>
         </section>
 
+        <section class="game-card" data-mode="train">
+          <div class="canvas-wrap">
+            <canvas id="trainGame" width="960" height="540">
+              Ваш браузер не поддерживает элемент canvas.
+            </canvas>
+
+            <div class="overlay" id="trainStart">
+              <div class="panel">
+                <h2>Тренировка бросков</h2>
+
+                <p class="menu-note">
+                  Наведите курсор на кольцо — оно подсветится и покажет бонус.
+                  Зажмите мяч мышью, потяните назад и отпустите: чем сильнее натяжение, тем дальше полёт.
+                </p>
+
+                <p class="level-caption train-difficulty-caption">Сложность</p>
+                <div class="difficulty-picker" id="trainDifficulty">
+                  <button class="difficulty-button" type="button" data-difficulty="easy">Лёгкий</button>
+                  <button class="difficulty-button" type="button" data-difficulty="medium">Средний</button>
+                  <button class="difficulty-button" type="button" data-difficulty="hard">Сложный</button>
+                </div>
+                <p class="menu-note train-difficulty-note" id="trainDifficultyNote">Кольцо плавно движется по горизонтали.</p>
+
+                <div class="mode-buttons train-actions">
+                  <button class="btn btn-primary" id="trainStartButton" type="button">Начать</button>
+                </div>
+
+                <p class="menu-note">60 секунд. Мяч через сетку +1, в кольцо +3.</p>
+              </div>
+            </div>
+
+            <div class="overlay hidden" id="trainPause">
+              <div class="panel panel-small">
+                <h2>Пауза</h2>
+                <div class="overlay-actions">
+                  <button class="btn btn-primary" id="trainResumeButton" type="button">Продолжить</button>
+                  <button class="btn btn-secondary" id="trainPauseMenuButton" type="button">В главное меню</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="overlay hidden" id="trainEnd">
+              <div class="panel panel-small">
+                <h2>Время вышло</h2>
+                <p class="end-score" id="trainEndScore">0 очков</p>
+                <p class="last-meta" id="trainEndInfo"></p>
+                <div class="overlay-actions">
+                  <button class="btn btn-primary" id="trainAgainButton" type="button">Ещё раз</button>
+                  <button class="btn btn-secondary" id="trainMenuButton" type="button">К началу</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hint-row">
+            <span id="trainHint">Наведите на кольцо, зажмите мяч и потяните назад — отпустите для броска, Esc — пауза</span>
+          </div>
+        </section>
+
         <article class="rating-panel" id="leaderboard" data-mode="stats">
           <h2>Общий рейтинг</h2>
           <div id="ratingTable"></div>
@@ -187,7 +248,7 @@
     (function () {
       var params = new URLSearchParams(window.location.search);
       var requested = params.get('mode');
-      var mode = ['duo', 'solo', 'stats'].indexOf(requested) !== -1 ? requested : 'duo';
+      var mode = ['duo', 'solo', 'train', 'stats'].indexOf(requested) !== -1 ? requested : 'duo';
 
       document.querySelectorAll('[data-mode]').forEach(function (node) {
         if (node.dataset.mode !== mode) node.remove();
@@ -203,24 +264,32 @@
 
       if (mode === 'solo') {
         scripts = [
-          'javascript/courseWork/config.js',
-          'javascript/courseWork/storage.js',
-          'javascript/courseWork/shared.js',
-          'javascript/courseWork/render.js',
-          'javascript/courseWork/solo.js'
+          'javascript/config.js',
+          'javascript/storage.js',
+          'javascript/shared.js',
+          'javascript/render.js',
+          'javascript/solo.js'
+        ];
+      } else if (mode === 'train') {
+        scripts = [
+          'javascript/config.js',
+          'javascript/storage.js',
+          'javascript/shared.js',
+          'javascript/render.js',
+          'javascript/train.js'
         ];
       } else if (mode === 'stats') {
         scripts = [
-          'javascript/courseWork/storage.js',
-          'javascript/courseWork/stats.js'
+          'javascript/storage.js',
+          'javascript/stats.js'
         ];
       } else {
         scripts = [
-          'javascript/courseWork/config.js',
-          'javascript/courseWork/shared.js',
-          'javascript/courseWork/render.js',
-          'javascript/courseWork/storage.js',
-          'javascript/courseWork/game.js'
+          'javascript/config.js',
+          'javascript/shared.js',
+          'javascript/render.js',
+          'javascript/storage.js',
+          'javascript/game.js'
         ];
       }
 

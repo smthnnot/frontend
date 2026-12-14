@@ -1,4 +1,3 @@
-
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const menu = document.getElementById('menuOverlay');
@@ -40,7 +39,7 @@ function init() {
   window.addEventListener('blur', clearKeys);
 
   showMenu();
-  startLoop(update, draw, () => game.running && !game.paused && !game.over);
+  startLoop(update, drawGame, () => game.running && !game.paused && !game.over);
 }
 
 
@@ -122,8 +121,8 @@ function canHit(p) {
   const ownSide = p.side === 'left' ? ball.x < NET_X : ball.x > NET_X;
   if (!ownSide) return false;
 
-  const direction = p.side === 'left' ? 1 : -1;
-  return near(ball.x, ball.y, p.x + direction * HAND_X, GROUND - HAND_H, REACH);
+  const hand = handPoint(p);
+  return near(ball.x, ball.y, hand.x, hand.y, REACH);
 }
 
 function launch(angleDeg, speed, direction) {
@@ -131,6 +130,7 @@ function launch(angleDeg, speed, direction) {
   ball.vx = v.vx;
   ball.vy = v.vy;
   ball.serve = 0;
+  playBallSound();
 }
 
 
@@ -161,11 +161,13 @@ function basketCheck(previousY) {
 
   ball.x = basket.x;
   ball.y = basket.y + 16;
+  playBallSound();
   award(ball.last, 3, '');
 }
 
 function groundCheck() {
   if (ball.y + BALL_R < GROUND) return;
+  playBallSound();
 
   if (ball.x < COURT_L || ball.x > COURT_R) {
     award(ball.last === 'left' ? 'right' : 'left', 1, 'Мяч улетел за пределы площадки');

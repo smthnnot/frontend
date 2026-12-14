@@ -227,7 +227,8 @@ function releaseHit() {
 function canHit() {
   if (!solo.running || solo.over || solo.phase !== 'incoming' || !solo.ball.active) return false;
   if (solo.ball.x >= NET_X) return false;
-  return near(solo.ball.x, solo.ball.y, solo.player.x + HAND_X, GROUND - HAND_H, REACH);
+  const hand = handPoint(solo.player);
+  return near(solo.ball.x, solo.ball.y, hand.x, hand.y, REACH);
 }
 
 function launchReturn(power) {
@@ -237,6 +238,7 @@ function launchReturn(power) {
   solo.ball.vy = v.vy;
   solo.phase = 'returned';
   solo.shotCrossed = false;
+  playBallSound();
 }
 
 function fireCannon() {
@@ -260,6 +262,7 @@ function fireCannon() {
   solo.ball.active = true;
   solo.phase = 'incoming';
   solo.shotCrossed = false;
+  playBallSound();
 }
 
 function getSpeed(x, y, targetX, angleDeg) {
@@ -279,6 +282,7 @@ function updateBall(dt) {
 
   if (solo.phase === 'incoming') {
     if (b.y + BALL_R >= GROUND || b.x < -80) {
+      if (b.y + BALL_R >= GROUND) playBallSound();
       addPoints(-missPenalty(), 'Мяч не отбит');
       endShot();
     }
@@ -290,12 +294,14 @@ function updateBall(dt) {
   }
 
   if (solo.shotCrossed && crossedBasket(previousY, b, solo.ring)) {
+    playBallSound();
     addPoints(3, 'В кольцо! +3');
     endShot();
     return;
   }
 
   if (b.y + BALL_R >= GROUND || b.x > W + 80 || b.x < -80) {
+    if (b.y + BALL_R >= GROUND) playBallSound();
     const out = b.x < COURT_L || b.x > COURT_R;
     if (out) addPoints(-missPenalty(), 'Мяч за пределами поля');
     else if (solo.shotCrossed) addPoints(1, 'Мяч через сетку');
@@ -357,18 +363,11 @@ function showGoalMenu() {
   solo.running = false;
   clearKeys();
 
-  if (solo.level < 3) {
-    solo.unlocked = Math.max(solo.unlocked, solo.level + 1);
-    saveSoloLevel(solo.name, solo.unlocked);
-    renderLevels();
-  }
-
+  unlockLevel(solo.level + 1);
   finishButton.disabled = true;
   finishButton.hidden = true;
 
-  endTitle.textContent = solo.level < 3
-    ? 'Уровень ' + solo.level + ' пройден!'
-    : 'Все уровни пройдены!';
+  endTitle.textContent = levelTitle();
   endScore.textContent = formatScore(solo.score) + ' / ' + WIN_SCORE;
   endInfo.textContent = 'Уровень ' + solo.level +
     (solo.level < 3 ? ' Открыт уровень ' + (solo.level + 1) : '') +
@@ -393,6 +392,17 @@ function continueRun() {
   hintText.textContent = SOLO_HINT;
 }
 
+function unlockLevel(level) {
+  if (level > 3) return;
+  solo.unlocked = Math.max(solo.unlocked, level);
+  saveSoloLevel(solo.name, solo.unlocked);
+  renderLevels();
+}
+
+function levelTitle() {
+  return solo.level < 3 ? 'Уровень ' + solo.level + ' пройден!' : 'Все уровни пройдены!';
+}
+
 function finishSolo(reason) {
   if (solo.over) return;
 
@@ -407,12 +417,9 @@ function finishSolo(reason) {
   const score = saveRun(finalReason);
   const results = loadSolo();
 
-  if (finalReason === 'win' && solo.level < 3) {
-    const next = solo.level + 1;
-    solo.unlocked = Math.max(solo.unlocked, next);
-    saveSoloLevel(solo.name, solo.unlocked);
-    renderLevels();
-    nextLevelButton.hidden = false;
+  if (finalReason === 'win') {
+    unlockLevel(solo.level + 1);
+    nextLevelButton.hidden = solo.level >= 3;
   } else {
     nextLevelButton.hidden = true;
   }
@@ -422,13 +429,9 @@ function finishSolo(reason) {
     .filter((item) => item.name.toLowerCase() === solo.name.toLowerCase())
     .reduce((max, item) => Math.max(max, item.score), -Infinity);
 
-  if (finalReason === 'win') {
-    endTitle.textContent = solo.level < 3
-      ? 'Уровень ' + solo.level + ' пройден!'
-      : 'Все уровни пройдены!';
-  } else {
-    endTitle.textContent = reason === 'time' ? 'Время вышло' : 'Уровень завершён';
-  }
+  endTitle.textContent = finalReason === 'win'
+    ? levelTitle()
+    : (reason === 'time' ? 'Время вышло' : 'Уровень завершён');
 
   endScore.textContent = formatScore(score) + ' / ' + WIN_SCORE;
   endInfo.textContent = 'Уровень ' + solo.level +
@@ -438,56 +441,12 @@ function finishSolo(reason) {
   hintText.textContent = 'Игра окончена';
 }
 
-function drawSolo() {
-  drawBackground();
-  drawNet();
-  drawCannon(solo.cannon.x);
-  drawBasket({ x: solo.ring.x, y: solo.ring.y, width: solo.ring.width });
-  drawPlayer(solo.player);
-  drawAim(solo.player, solo.running && !solo.over &&
-    (solo.player.charging || angleHeld()));
-  if (solo.ball.active) drawBall(solo.ball);
-  drawSoloHUD();
-}
-
-function drawSoloHUD() {
-  if (!solo.running && !solo.over) return;
-
-  drawPowerBar(solo.player);
-
-  rect(24, 16, 230, 62, 'rgba(255,255,255,.9)', 16);
-  text(solo.name, 139, 36, 13, '#0f172a', 700);
-  text('Уровень ' + solo.level + ' · цель ' + WIN_SCORE, 139, 58, 11, '#64748b', 600);
-
-  rect(W / 2 - 100, 16, 200, 62, 'rgba(255,255,255,.9)', 16);
-  text('СЧЁТ', W / 2, 34, 10, '#64748b', 700);
-  text(formatScore(solo.score) + ' / ' + WIN_SCORE, W / 2, 59, 26, '#0f172a', 800);
-
-  const timeColor = solo.time < 15 ? '#dc2626' : '#0f172a';
-  rect(W - 160, 16, 136, 62, 'rgba(255,255,255,.9)', 16);
-  text('ВРЕМЯ', W - 92, 34, 10, '#64748b', 700);
-  text(formatTime(solo.time), W - 92, 59, 22, timeColor, 800);
-
-  drawMessage(solo.message, '', solo.messageTime);
-}
-
 function angleHeld() {
   return isAnyKeyDown(['KeyW', 'KeyS', 'ArrowUp', 'ArrowDown']);
 }
 
-function randomBetween(min, max) {
-  return min + Math.random() * (max - min);
-}
-
 function formatScore(value) {
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
-}
-
-function formatTime(seconds) {
-  const total = Math.max(0, Math.ceil(seconds));
-  const mm = Math.floor(total / 60);
-  const ss = total % 60;
-  return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
 }
 
 init();

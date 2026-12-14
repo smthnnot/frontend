@@ -1,4 +1,3 @@
-
 const playerParam = new URLSearchParams(location.search).get('player') || '';
 const rating = loadRating().sort((a, b) =>
   b.rating - a.rating || b.wins - a.wins || a.name.localeCompare(b.name, 'ru')
@@ -19,23 +18,29 @@ function currentName() {
   return lastGame && lastGame.winner ? lastGame.winner : '';
 }
 
+function createTable(headers) {
+  const wrap = element('div', 'rating-table-wrap');
+  const table = element('table', 'rating-table');
+  const headRow = element('tr');
+  const thead = element('thead');
+  const tbody = element('tbody');
+
+  headers.forEach((title, index) => {
+    headRow.append(element('th', index > 1 ? 'num' : '', title));
+  });
+  thead.append(headRow);
+  table.append(thead, tbody);
+  wrap.append(table);
+  return { wrap, tbody };
+}
+
 function showTable() {
   if (!rating.length) {
     tableBox.append(element('p', 'empty', 'Рейтинг появится после первого матча.'));
     return;
   }
 
-  const wrap = element('div', 'rating-table-wrap');
-  const table = element('table', 'rating-table');
-  const thead = element('thead');
-  const headRow = element('tr');
-
-  ['#', 'Игрок', 'Игры', 'Победы', 'Очки', 'Рейтинг'].forEach((title, index) => {
-    headRow.append(element('th', index > 1 ? 'num' : '', title));
-  });
-  thead.append(headRow);
-
-  const tbody = element('tbody');
+  const { wrap, tbody } = createTable(['#', 'Игрок', 'Игры', 'Победы', 'Очки', 'Рейтинг']);
   const activeName = currentName().toLowerCase();
 
   rating.forEach((row, index) => {
@@ -52,8 +57,6 @@ function showTable() {
     tbody.append(tr);
   });
 
-  table.append(thead, tbody);
-  wrap.append(table);
   tableBox.append(wrap);
 }
 
@@ -103,16 +106,7 @@ function showSoloTable() {
     return;
   }
 
-  const wrap = element('div', 'rating-table-wrap');
-  const table = element('table', 'rating-table');
-  const thead = element('thead');
-  const headRow = element('tr');
-  const tbody = element('tbody');
-
-  ['#', 'Игрок', 'Игры', 'Лучшие очки', 'Уровень лучших очков', 'Лучший уровень', 'Рейтинг'].forEach((title, index) => {
-    headRow.append(element('th', index > 1 ? 'num' : '', title));
-  });
-  thead.append(headRow);
+  const { wrap, tbody } = createTable(['#', 'Игрок', 'Игры', 'Лучшие очки', 'Уровень лучших очков', 'Лучший уровень', 'Рейтинг']);
 
   ratingSolo.forEach((row, index) => {
     const tr = element('tr');
@@ -129,8 +123,6 @@ function showSoloTable() {
     tbody.append(tr);
   });
 
-  table.append(thead, tbody);
-  wrap.append(table);
   soloTableBox.append(wrap);
 }
 

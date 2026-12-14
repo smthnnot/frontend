@@ -1,0 +1,265 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Courier New", Courier, monospace;
+  max-width: 1250px;
+  margin: 20px auto;
+  padding: 0 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+
+  background-color: #1111118e;
+
+  background-image: url("wallpaper.jpg");  
+  background-repeat: repeat;        
+  background-position: top left;
+
+}
+
+header,
+nav,
+main > .site-content > section,
+main > .site-content > section > header,
+main > .site-content > section > article,
+aside,
+footer {
+  background-color: rgba(15, 10, 12, 0.82); 
+  backdrop-filter: blur(4px);               
+  border-color: rgba(255, 255, 255, 0.3);   
+  color: #e0e0e0;                       
+}
+
+body > header {
+  border: 1px solid #000;
+  display: flex;
+  min-height: 140px;
+  height: 140px;
+  width: 90%;
+  margin: 0px auto;
+  overflow: hidden;
+}
+
+body > header figure {
+  flex: 3;
+  border-right: 1px solid #000;
+  display: flex;
+  margin: 0;
+  padding: 0;
+}
+
+body > header > figure > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;           
+  display: block;
+}
+
+body > header aside,
+body > header p {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  padding: 15px 25px;
+}
+
+main {
+  display: flex;
+  gap: 15px;
+  min-height: 480px;
+}
+
+nav {
+  flex: 1;
+  border: 1px solid #000;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-height: 950px;
+}
+
+nav mark,
+.logo-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 10px;
+  border-radius: 16px;
+  background-color: rgba(28, 12, 12, 0.75) !important;
+  backdrop-filter: blur(8px);
+}
+
+
+nav ul {
+  list-style: none;
+}
+
+nav li {
+  font-size: 20px;
+  padding: 5px 0;
+}
+
+nav a {
+  display: block;
+  color: #e0e0e0;
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+  background: #000;
+  color: #fff;
+}
+
+main > .site-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;           
+  min-width: 50%;
+}
+
+main > .site-content > section {
+  flex: 4;
+  border: 1px solid #000;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+main > .site-content > section > header {
+  border: 1px solid #000;
+  border-radius: 20px;
+  padding: 25px;
+  text-align: center;
+}
+
+main > .site-content > section > article {
+  border: 1px solid #000;
+  border-radius: 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 20px 25px;
+  gap: 12px;
+
+}
+
+
+main > aside {
+  flex: 1;
+  border: 1px solid #000;
+  padding: 15px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-height: 950px;
+}
+
+
+main > aside > article {
+  border: 1px solid #000;
+  border-radius: 15px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+main > aside > article > img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+footer {
+  border: 1px solid #000;
+  padding: 15px;
+  text-align: center;
+  align-items: center;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 850px) {
+  
+  body {
+    margin: 10px auto;
+    padding: 0 8px;
+  }
+
+  body > header {
+    flex-direction: column;
+    height: auto;
+    min-height: auto;
+    width: 100%;
+  }
+
+  body > header figure {
+    width: 100%;
+    height: 180px;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  body > header p {
+    padding: 15px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  main {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  nav {
+    width: 100%;
+    max-height: none;
+  }
+
+  main > .site-content {
+    min-width: 100%;
+    width: 100%;
+  }
+
+  main > .site-content > section > article {
+    padding: 15px;
+  }
+
+  main > aside {
+    width: 100%;
+    max-height: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  main > aside > p {
+    grid-column: 1 / -1;
+    font-weight: bold;
+    padding: 5px 0;
+  }
+
+  main > aside > article > img {
+    height: 120px;
+  }
+}
