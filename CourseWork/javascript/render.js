@@ -54,10 +54,16 @@ function drawTrain() {
   drawBackground();
   drawNet();
   drawBasket(train.ring);
-  if (train.hoverRing) drawRingHighlight();
+  if (train.phase === 'flight' && train.hoverRing > 0.01) {
+    drawRingPull(train.ball, train.ring, train.hoverRing);
+  }
   drawPlayer(train.player);
-  if (train.dragging) drawSlingshot();
-  else if (train.phase === 'ready' || train.phase === 'flight') drawBall(train.ball);
+  if (train.dragging) {
+    drawSlingshot();
+  } else if (train.phase === 'ready' || train.phase === 'flight') {
+    if (train.hoverBall > 0.01) drawBallHover(train.ball, train.hoverBall);
+    drawBall(train.ball, 1 + train.hoverBall * 0.16);
+  }
   if (train.running || train.over) drawTrainHUD();
 }
 
@@ -77,17 +83,56 @@ function drawTrainHUD() {
   drawMessage(train.message, '', train.messageTime);
 }
 
-function drawRingHighlight() {
-  const r = train.ring;
+function drawRingPull(b, r, k) {
+  const pulse = (Math.sin(performance.now() / 160) + 1) / 2;
+
   ctx.save();
+  ctx.globalAlpha = k;
   ctx.strokeStyle = 'rgba(249,115,22,.85)';
   ctx.lineWidth = 2;
   ctx.setLineDash([5, 4]);
   ctx.beginPath();
-  ctx.ellipse(r.x, r.y, r.width / 2 + 14, 22, 0, 0, Math.PI * 2);
+  ctx.ellipse(r.x, r.y, r.width / 2 + 14 + pulse * 2, 26 + pulse * 2, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(249,115,22,.55)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([3, 7]);
+  ctx.lineDashOffset = -performance.now() / 25;
+  ctx.beginPath();
+  ctx.moveTo(b.x, b.y);
+  ctx.lineTo(r.x, r.y);
   ctx.stroke();
   ctx.restore();
-  text('+3', r.x, r.y - 30, 15, '#f97316', 800);
+
+  ctx.save();
+  ctx.globalAlpha = k;
+  text('Притяжение', r.x, r.y - 36, 12, '#f97316', 700);
+  ctx.restore();
+}
+
+function drawBallHover(b, k) {
+  const pulse = (Math.sin(performance.now() / 180) + 1) / 2;
+
+  ctx.save();
+  ctx.globalAlpha = k;
+  ellipse(b.x, b.y, BALL_R + 8 + pulse * 5, BALL_R + 8 + pulse * 5, 'rgba(37,99,235,.16)');
+  ctx.strokeStyle = 'rgba(37,99,235,.75)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 4]);
+  ctx.lineDashOffset = -performance.now() / 35;
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, BALL_R + 9 + pulse * 3, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  const labelWidth = 164;
+  const labelY = b.y - 48;
+  ctx.save();
+  ctx.globalAlpha = k;
+  rect(b.x - labelWidth / 2, labelY - 12, labelWidth, 24, 'rgba(15,23,42,.88)', 12);
+  text('Зажмите и потяните', b.x, labelY, 11, '#ffffff', 600);
+  ctx.restore();
 }
 
 function drawSlingshot() {
@@ -290,16 +335,16 @@ function drawAim(p, show) {
   line(ex, ey, ex - 9 * Math.cos(ang + 0.45), ey - 9 * Math.sin(ang + 0.45), p.color, 2);
 }
 
-function drawBall(b) {
-  const scale = clamp(1 - (GROUND - b.y) / 600, 0.25, 1);
-  ellipse(b.x, GROUND + 4, 16 * scale, 5 * scale, 'rgba(15,23,42,.15)');
+function drawBall(b, scale = 1) {
+  const shadow = clamp(1 - (GROUND - b.y) / 600, 0.25, 1);
+  ellipse(b.x, GROUND + 4, 16 * shadow, 5 * shadow, 'rgba(15,23,42,.15)');
 
   const squash = clamp(Math.hypot(b.vx, b.vy) / MAX_SPEED, 0, 1);
 
   ctx.save();
   ctx.translate(b.x, b.y);
   ctx.rotate(Math.atan2(b.vy, b.vx));
-  ctx.scale(1 + squash * 0.15, 1 - squash * 0.1);
+  ctx.scale((1 + squash * 0.15) * scale, (1 - squash * 0.1) * scale);
 
   ctx.save();
   ctx.shadowColor = 'rgba(15,23,42,.18)';

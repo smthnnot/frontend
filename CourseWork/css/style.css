@@ -37,8 +37,8 @@ footer {
 body > header {
   border: 1px solid #000;
   display: flex;
-  min-height: 140px;
-  height: 140px;
+  min-height: 100px;
+  height: 100px;
   width: 90%;
   margin: 0px auto;
   overflow: hidden;

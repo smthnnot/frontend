@@ -17,7 +17,9 @@ const trainPauseMenuButton = document.getElementById('trainPauseMenuButton');
 const TRAIN_TIME = 60;
 const TRAIN_BEST_KEY = 'volleyball.trainBest';
 const TRAIN_LEVEL_KEY = 'volleyball.trainLevel';
-const TRAIN_HINT = 'Наведите на кольцо, зажмите мяч и потяните назад — отпустите для броска, Esc — пауза';
+const TRAIN_HINT = 'Наведите на мяч, зажмите и потяните назад, отпустите — и наведите курсор на кольцо, пока мяч летит: оно притянет мяч. Esc — пауза';
+const BALL_GRAB_RADIUS = 52;
+const RING_PULL = 12;
 const TRAIN_LEVELS = {
   easy: { label: 'Лёгкий', width: 112, drift: 0, amplitudeX: 0, amplitudeY: 0, note: 'Кольцо стоит на месте, цель широкая.' },
   medium: { label: 'Средний', width: 88, drift: 1.4, amplitudeX: 42, amplitudeY: 0, note: 'Кольцо плавно движется по горизонтали.' },
@@ -32,7 +34,7 @@ const train = {
   level: 'medium',
   message: '', messageTime: 0,
   phase: 'ready', reload: 0, shotCrossed: false,
-  dragging: false, hoverRing: false,
+  dragging: false, hoverBall: 0, hoverRing: 0,
   pointerX: 230 + HAND_X, pointerY: GROUND - HAND_H,
   player: createPlayer('left', 230, 105, 430, '#2563eb'),
   ball: { x: 230 + HAND_X, y: GROUND - HAND_H, vx: 0, vy: 0, active: false },
@@ -139,7 +141,8 @@ function togglePause() {
   train.paused = !train.paused;
   if (train.paused) {
     train.dragging = false;
-    train.hoverRing = false;
+    train.hoverBall = 0;
+    train.hoverRing = 0;
     canvas.style.cursor = 'default';
     show(trainPauseScreen);
   } else {
@@ -170,7 +173,8 @@ function resetTrain() {
   train.messageTime = 0;
   train.shotCrossed = false;
   train.dragging = false;
-  train.hoverRing = false;
+  train.hoverBall = 0;
+  train.hoverRing = 0;
   resetPlayer(train.player, 230);
   placeRing();
   prepareBall();
@@ -211,6 +215,8 @@ function prepareBall() {
   train.phase = 'ready';
   train.shotCrossed = false;
   train.dragging = false;
+  train.hoverBall = 0;
+  train.hoverRing = 0;
   train.pointerX = hand.x;
   train.pointerY = hand.y;
 }
@@ -226,7 +232,7 @@ function canvasPoint(event) {
 function onDown(event) {
   if (event.button !== 0 || !train.running || train.paused || train.over || train.phase !== 'ready') return;
   const point = canvasPoint(event);
-  if (!near(point.x, point.y, train.ball.x, train.ball.y, 52)) return;
+  if (!near(point.x, point.y, train.ball.x, train.ball.y, BALL_GRAB_RADIUS)) return;
   event.preventDefault();
   train.dragging = true;
   setPointer(point);
@@ -264,16 +270,30 @@ function onUp() {
 function setPointer(point) {
   train.pointerX = point.x;
   train.pointerY = point.y;
-  train.hoverRing = ringContains(point.x, point.y);
+}
+
+function ballHovered(point) {
+  return train.running && !train.paused && !train.over &&
+    train.phase === 'ready' && !train.dragging &&
+    near(point.x, point.y, train.ball.x, train.ball.y, BALL_GRAB_RADIUS);
+}
+
+function ringHovered(point) {
+  return train.running && !train.paused && !train.over &&
+    train.phase === 'flight' && train.ball.active &&
+    ringContains(point.x, point.y);
 }
 
 function updateCursor(point) {
-  let cursor = 'default';
-  if (train.running && !train.paused && !train.over) {
-    if (train.phase === 'ready' && near(point.x, point.y, train.ball.x, train.ball.y, 52)) cursor = 'grab';
-    else if (train.hoverRing) cursor = 'pointer';
-  }
-  canvas.style.cursor = cursor;
+  if (ballHovered(point)) canvas.style.cursor = 'grab';
+  else if (ringHovered(point)) canvas.style.cursor = 'pointer';
+  else canvas.style.cursor = 'default';
+}
+
+function ringContains(x, y) {
+  const dx = (x - train.ring.x) / (train.ring.width / 2 + 14);
+  const dy = (y - train.ring.y) / 26;
+  return dx * dx + dy * dy <= 1;
 }
 
 function launchBall() {
@@ -298,12 +318,6 @@ function launchBall() {
   playBallSound();
 }
 
-function ringContains(x, y) {
-  const dx = (x - train.ring.x) / (train.ring.width / 2 + 12);
-  const dy = (y - train.ring.y) / 22;
-  return dx * dx + dy * dy <= 1;
-}
-
 function updateTrain(dt) {
   train.time -= dt;
   if (train.time <= 0) {
@@ -315,8 +329,12 @@ function updateTrain(dt) {
   if (train.player.hitTimer > 0) train.player.hitTimer = Math.max(0, train.player.hitTimer - dt);
 
   updateRing(dt);
-  train.hoverRing = ringContains(train.pointerX, train.pointerY);
-  if (!train.dragging) updateCursor({ x: train.pointerX, y: train.pointerY });
+  const pointer = { x: train.pointerX, y: train.pointerY };
+  const hoverBallTarget = ballHovered(pointer) ? 1 : 0;
+  const hoverRingTarget = ringHovered(pointer) ? 1 : 0;
+  train.hoverBall += (hoverBallTarget - train.hoverBall) * Math.min(1, dt * 12);
+  train.hoverRing += (hoverRingTarget - train.hoverRing) * Math.min(1, dt * 14);
+  if (!train.dragging) updateCursor(pointer);
 
   if (train.phase === 'flight') {
     updateFlight(dt);
@@ -331,6 +349,7 @@ function updateTrain(dt) {
 
 function updateFlight(dt) {
   const b = train.ball;
+  if (ringHovered({ x: train.pointerX, y: train.pointerY })) applyRingPull(b, dt);
   const previous = advanceBall(b, dt);
 
   if (!train.shotCrossed && previous.previousX <= NET_X && b.x > NET_X) {
@@ -353,6 +372,20 @@ function updateFlight(dt) {
   }
 }
 
+function applyRingPull(ball, dt) {
+  const ring = train.ring;
+  const targetY = ball.y > ring.y - 20 ? ring.y - 55 : ring.y + 4;
+  const dx = ring.x - ball.x;
+  const dy = targetY - ball.y;
+  const distance = Math.hypot(dx, dy) || 1;
+  const speed = clamp(Math.hypot(ball.vx, ball.vy), MIN_SPEED, MAX_SPEED);
+  const targetVx = dx / distance * speed;
+  const targetVy = dy / distance * speed;
+  const k = 1 - Math.exp(-RING_PULL * dt);
+  ball.vx += (targetVx - ball.vx) * k;
+  ball.vy += (targetVy - ball.vy) * k;
+}
+
 function award(points, message) {
   if (train.over) return;
   train.score += points;
@@ -367,7 +400,8 @@ function endShot() {
   train.reload = 0.45;
   train.shotCrossed = false;
   train.dragging = false;
-  train.hoverRing = false;
+  train.hoverBall = 0;
+  train.hoverRing = 0;
   canvas.style.cursor = 'default';
   if (train.score > train.best) {
     train.best = train.score;
@@ -381,6 +415,8 @@ function finishTraining() {
   train.over = true;
   train.dragging = false;
   train.ball.active = false;
+  train.hoverBall = 0;
+  train.hoverRing = 0;
   canvas.style.cursor = 'default';
   hide(trainPauseScreen);
   if (train.score > train.best) {
